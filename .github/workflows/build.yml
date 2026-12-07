@@ -22,7 +22,7 @@ env:
 
 jobs:
   prepare-matrix:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     outputs:
       devices: ${{ steps.set-matrix.outputs.devices }}
     steps:
@@ -33,7 +33,7 @@ jobs:
   build:
     name: Build ${{ matrix.device.device_name }} - ${{ matrix.variation.name }}
     needs: prepare-matrix
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     strategy:
