@@ -25,33 +25,33 @@ jobs:
           STATE_FILE="upstream_commits.json"
           [ ! -f "$STATE_FILE" ] && echo "{}" > "$STATE_FILE"
 
-          S_URL="https://github.com/SukiSU-Ultra/SukiSU-Ultra.git"
-          S_LATEST=$(git ls-remote "$S_URL" "builtin" | cut -f1)
-          S_KNOWN=$(jq -r '.sukisu_ultra // empty' "$STATE_FILE")
+          S_URL="https://codeberg.org/ShirkNeko/SukiSU.git"
+          S_LATEST=$(git ls-remote "$S_URL" "refs/heads/main" | cut -f1)
+          S_KNOWN=$(jq -r '.sukisu_nova // empty' "$STATE_FILE")
 
-          R_URL="https://github.com/ReSukiSU/ReSukiSU.git"
-          R_LATEST=$(git ls-remote "$R_URL" "main" | cut -f1)
-          R_KNOWN=$(jq -r '.resukisu // empty' "$STATE_FILE")
+          B_URL="https://github.com/Baka-SU/BakaSU.git"
+          B_LATEST=$(git ls-remote "$B_URL" "refs/heads/main" | cut -f1)
+          B_KNOWN=$(jq -r '.bakasu // empty' "$STATE_FILE")
 
-          [ -z "$S_LATEST" ] || [ -z "$R_LATEST" ] && exit 1
+          [ -z "$S_LATEST" ] || [ -z "$B_LATEST" ] && exit 1
 
           NEW_UPDATES=false
           COMMIT_MSG="chore: Update upstreams"
 
           if [ "$S_LATEST" != "$S_KNOWN" ]; then
             NEW_UPDATES=true
-            COMMIT_MSG="$COMMIT_MSG (SukiSU-Ultra: ${S_LATEST:0:7})"
+            COMMIT_MSG="$COMMIT_MSG (SukiSU-Nova: ${S_LATEST:0:7})"
           fi
 
-          if [ "$R_LATEST" != "$R_KNOWN" ]; then
+          if [ "$B_LATEST" != "$B_KNOWN" ]; then
             NEW_UPDATES=true
-            COMMIT_MSG="$COMMIT_MSG (ReSukiSU: ${R_LATEST:0:7})"
+            COMMIT_MSG="$COMMIT_MSG (BakaSU: ${B_LATEST:0:7})"
           fi
 
           if [ "$NEW_UPDATES" = true ]; then
             echo "new_commit_found=true" >> $GITHUB_OUTPUT
             echo "s_latest=$S_LATEST" >> $GITHUB_OUTPUT
-            echo "r_latest=$R_LATEST" >> $GITHUB_OUTPUT
+            echo "b_latest=$B_LATEST" >> $GITHUB_OUTPUT
             echo "commit_msg=$COMMIT_MSG" >> $GITHUB_OUTPUT
           fi
           
@@ -70,8 +70,8 @@ jobs:
           [ ! -f "$STATE_FILE" ] && echo "{}" > "$STATE_FILE"
           
           jq --arg S_COMMIT "${{ steps.discover.outputs.s_latest }}" \
-             --arg R_COMMIT "${{ steps.discover.outputs.r_latest }}" \
-             '.sukisu_ultra = $S_COMMIT | .resukisu = $R_COMMIT' \
+             --arg B_COMMIT "${{ steps.discover.outputs.b_latest }}" \
+             '.sukisu_nova = $S_COMMIT | .bakasu = $B_COMMIT' \
              "$STATE_FILE" > tmp.json && mv tmp.json "$STATE_FILE"
           
           git add "$STATE_FILE"
