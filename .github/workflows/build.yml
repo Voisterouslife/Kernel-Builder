@@ -26,7 +26,7 @@ jobs:
     outputs:
       devices: ${{ steps.set-matrix.outputs.devices }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - id: set-matrix
         run: echo "devices=$(cat configs/devices.json | jq -c '.')" >> $GITHUB_OUTPUT
 
@@ -45,14 +45,14 @@ jobs:
           - { branch: "SukiSU", name: "SukiSU-Nova", enable_sukisunova: "true", enable_bakasu: "false" }
           - { branch: "SukiSU", name: "BakaSU", enable_sukisunova: "false", enable_bakasu: "true" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           repository: ${{ matrix.device.kernel_repo }}
           ref: ${{ matrix.variation.branch }}
           fetch-depth: 1
           token: ${{ secrets.WORKFLOW_TRIGGER_PAT }}
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           path: 'builder-scripts'
           fetch-depth: 1
@@ -63,7 +63,7 @@ jobs:
           sudo apt-get install -y build-essential git libncurses5-dev bc bison flex libssl-dev p7zip-full lz4 cpio curl libelf-dev dwarves ccache jq lld patch
 
       - id: cache-toolchain
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: prebuilts
           key: ${{ runner.os }}-toolchain-${{ matrix.device.device_name }}-${{ hashFiles('builder-scripts/configs/devices.json') }}
@@ -126,7 +126,7 @@ jobs:
             fi
           done
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: ${{ matrix.device.device_name }}-${{ matrix.variation.name }}-Artifacts
           path: |
@@ -145,7 +145,7 @@ jobs:
       matrix:
         device: ${{ fromJSON(needs.prepare-matrix.outputs.devices) }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           pattern: "${{ matrix.device.device_name }}-*-Artifacts"
           merge-multiple: true
