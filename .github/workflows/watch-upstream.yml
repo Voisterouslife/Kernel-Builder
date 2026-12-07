@@ -23,7 +23,7 @@ jobs:
       - id: discover
         run: |
           STATE_FILE="upstream_commits.json"
-          [ ! -f "$STATE_FILE" ] && echo "{}" > "$STATE_FILE"
+          [ ! -s "$STATE_FILE" ] && echo "{}" > "$STATE_FILE"
 
           S_URL="https://codeberg.org/ShirkNeko/SukiSU.git"
           S_LATEST=$(git ls-remote "$S_URL" "refs/heads/main" | cut -f1)
@@ -67,12 +67,9 @@ jobs:
           git clean -fd
           git pull --rebase
           
-          [ ! -f "$STATE_FILE" ] && echo "{}" > "$STATE_FILE"
-          
-          jq --arg S_COMMIT "${{ steps.discover.outputs.s_latest }}" \
+          jq -n --arg S_COMMIT "${{ steps.discover.outputs.s_latest }}" \
              --arg B_COMMIT "${{ steps.discover.outputs.b_latest }}" \
-             '.sukisu_nova = $S_COMMIT | .bakasu = $B_COMMIT' \
-             "$STATE_FILE" > tmp.json && mv tmp.json "$STATE_FILE"
+             '{sukisu_nova: $S_COMMIT, bakasu: $B_COMMIT}' > "$STATE_FILE"
           
           git add "$STATE_FILE"
           git commit -m "${{ steps.discover.outputs.commit_msg }}"
